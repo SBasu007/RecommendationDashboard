@@ -9,7 +9,7 @@ interface FormData {
   image_url: string;
   product_url: string;
   active: boolean;
-  tags: string;
+  tags: string[];
 }
 
 const initialFormData: FormData = {
@@ -19,7 +19,7 @@ const initialFormData: FormData = {
   image_url: '',
   product_url: '',
   active: true,
-  tags: ''
+  tags: []
 };
 
 export default function AddProductForm() {
@@ -27,6 +27,9 @@ export default function AddProductForm() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState('');
   const [messageType, setMessageType] = useState<'success' | 'error' | ''>('');
+
+  const occasions = ['Romantic', 'Wedding', 'Haldi', 'Birthday', 'Anniversary', 'Engagement', 'Graduation', 'Friendship'];
+  const moods = ['Elegant', 'Modern', 'Vintage', 'Minimalist', 'Bold', 'Casual', 'Formal', 'Playful'];
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     const { name, value, type } = e.target;
@@ -44,6 +47,15 @@ export default function AddProductForm() {
     }
   };
 
+  const handleTagToggle = (tag: string) => {
+    setFormData(prev => ({
+      ...prev,
+      tags: prev.tags.includes(tag)
+        ? prev.tags.filter(t => t !== tag)
+        : [...prev.tags, tag]
+    }));
+  };
+
   const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setLoading(true);
@@ -57,7 +69,7 @@ export default function AddProductForm() {
         image_url: formData.image_url,
         product_url: formData.product_url,
         active: formData.active,
-        tags: formData.tags ? formData.tags.split(',').map(tag => tag.trim()) : null
+        tags: formData.tags.length > 0 ? formData.tags : null
       };
 
       const response = await fetch(
@@ -176,17 +188,47 @@ export default function AddProductForm() {
         </div>
 
         <div>
-          <label className="block text-sm font-medium text-black dark:text-white mb-1">
-            Tags (comma-separated)
+          <label className="block text-sm font-medium text-black dark:text-white mb-3">
+            Occasions
           </label>
-          <input
-            type="text"
-            name="tags"
-            value={formData.tags}
-            onChange={handleChange}
-            placeholder="e.g., romantic, wedding, haldi"
-            className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 dark:bg-zinc-800 dark:border-zinc-600 dark:text-white"
-          />
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {occasions.map(occasion => (
+              <div key={occasion} className="flex items-center">
+                <input
+                  type="checkbox"
+                  id={`occasion-${occasion}`}
+                  checked={formData.tags.includes(occasion)}
+                  onChange={() => handleTagToggle(occasion)}
+                  className="w-4 h-4 rounded focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                />
+                <label htmlFor={`occasion-${occasion}`} className="ml-2 text-sm text-black dark:text-white cursor-pointer">
+                  {occasion}
+                </label>
+              </div>
+            ))}
+          </div>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-black dark:text-white mb-3">
+            Moods
+          </label>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+            {moods.map(mood => (
+              <div key={mood} className="flex items-center">
+                <input
+                  type="checkbox"
+                  id={`mood-${mood}`}
+                  checked={formData.tags.includes(mood)}
+                  onChange={() => handleTagToggle(mood)}
+                  className="w-4 h-4 rounded focus:ring-2 focus:ring-blue-500 cursor-pointer"
+                />
+                <label htmlFor={`mood-${mood}`} className="ml-2 text-sm text-black dark:text-white cursor-pointer">
+                  {mood}
+                </label>
+              </div>
+            ))}
+          </div>
         </div>
 
         <div className="flex items-center">
